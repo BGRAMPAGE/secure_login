@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — SecureApp</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="dashboard-wrap">
+
+        <!-- Header -->
+        <div class="dash-header">
+            <div class="brand">
+                <div class="brand-icon">🔐</div>
+                <span class="brand-name">SecureApp</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:12px;">
+                <div class="user-avatar"><%= user.username.charAt(0).toUpperCase() %></div>
+                <a href="/logout" class="btn btn-ghost" style="width:auto; padding:8px 16px; font-size:13px;">Sign Out</a>
+            </div>
+        </div>
+
+        <!-- Alerts -->
+        <% if (msg === '2fa_disabled') { %>
+            <div class="alert alert-success">✓ Two-factor authentication has been disabled.</div>
+        <% } %>
+        <% if (error === 'invalid2fa') { %>
+            <div class="alert alert-error">⚠️ Invalid 2FA code. Could not disable 2FA.</div>
+        <% } %>
+
+        <!-- Welcome -->
+        <div class="section-card" style="margin-bottom:16px;">
+            <div style="display:flex; align-items:center; gap:14px;">
+                <div class="user-avatar" style="width:52px; height:52px; font-size:22px;">
+                    <%= user.username.charAt(0).toUpperCase() %>
+                </div>
+                <div>
+                    <div style="font-size:18px; font-weight:700;">Hello, <%= user.username %> 👋</div>
+                    <div style="font-size:13px; color:var(--text-muted); margin-top:2px;"><%= user.email %></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats grid -->
+        <div class="grid-2">
+            <div class="stat-card">
+                <div class="stat-label">Last Login</div>
+                <div class="stat-value">
+                    <% if (user.last_login) { %>
+                        <%= new Date(user.last_login).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }) %>
+                    <% } else { %>
+                        First login
+                    <% } %>
+                </div>
+                <% if (user.last_login_ip) { %>
+                    <div class="stat-sub">from <%= user.last_login_ip %></div>
+                <% } %>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Member Since</div>
+                <div class="stat-value">
+                    <%= new Date(user.created_at).toLocaleString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) %>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Two-Factor Auth</div>
+                <div class="stat-value" style="margin-top:4px;">
+                    <% if (user.two_factor_enabled) { %>
+                        <span class="badge badge-green">✓ Enabled</span>
+                    <% } else { %>
+                        <span class="badge badge-red">✗ Disabled</span>
+                    <% } %>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Account Status</div>
+                <div class="stat-value" style="margin-top:4px;">
+                    <span class="badge badge-green">✓ Active</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2FA Management -->
+        <div class="section-card">
+            <h3>🛡️ Security Settings</h3>
+
+            <% if (user.two_factor_enabled) { %>
+                <p style="font-size:14px; color:var(--text-muted); margin-bottom:16px;">
+                    Your account is protected with two-factor authentication. To disable it, enter your current authenticator code below.
+                </p>
+                <form action="/disable-2fa" method="POST" class="disable-2fa-form">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <div class="form-group">
+                        <label for="token">Authenticator Code</label>
+                        <input type="text" id="token" name="token" class="otp-input"
+                            placeholder="000000" maxlength="6" inputmode="numeric"
+                            style="font-size:18px; letter-spacing:8px; padding:10px 12px;">
+                    </div>
+                    <button type="submit" class="btn btn-danger">Disable 2FA</button>
+                </form>
+            <% } else { %>
+                <p style="font-size:14px; color:var(--text-muted); margin-bottom:16px;">
+                    Two-factor authentication is not enabled. Add an extra layer of security to your account.
+                </p>
+                <a href="/setup-2fa" class="btn btn-primary" style="width:auto; display:inline-block; padding:10px 20px;">
+                    Enable 2FA
+                </a>
+            <% } %>
+        </div>
+
+    </div>
+
+    <!-- Session timeout banner -->
+    <div id="session-banner"></div>
+
+    <script src="/script.js"></script>
+</body>
+</html>

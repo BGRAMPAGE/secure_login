@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify 2FA — SecureApp</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="card">
+        <div class="brand">
+            <div class="brand-icon">🔐</div>
+            <span class="brand-name">SecureApp</span>
+        </div>
+
+        <h2>Two-Factor Auth</h2>
+        <p class="subtitle">Enter the code from your authenticator app</p>
+
+        <% if (error) { %>
+            <div class="alert alert-error">⚠️ <%= error %></div>
+        <% } %>
+
+        <form action="/verify-2fa" method="POST">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <div class="form-group">
+                <label for="token">6-digit code</label>
+                <input type="text" id="token" name="token" class="otp-input"
+                    placeholder="000000" maxlength="6" inputmode="numeric" autocomplete="one-time-code" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Verify</button>
+        </form>
+
+        <div class="link-row">
+            <a href="/logout">← Cancel and go back</a>
+        </div>
+    </div>
+    <script src="/script.js"></script>
+</body>
+</html>
